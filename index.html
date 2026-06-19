@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraAI - Premium AI Writing & Chat Companion</title>
+  <!-- Google Fonts - Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-indigo">
+  <div class="app-container">
+    
+    <!-- Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+          <span>Aura<span class="gradient-text">AI</span></span>
+        </div>
+        <button class="icon-btn close-sidebar-btn" id="closeSidebarBtn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Settings Section -->
+      <div class="sidebar-section">
+        <h3><i class="fa-solid fa-gears"></i> Configuration</h3>
+        
+        <div class="setting-item">
+          <label for="apiMode">AI Mode</label>
+          <select id="apiMode" class="form-select">
+            <option value="mock">✨ Mock Mode (Sandbox)</option>
+            <option value="gemini">🔥 Google Gemini Live API</option>
+          </select>
+        </div>
+
+        <div id="apiKeyContainer" class="setting-item hidden">
+          <label for="apiKey">Gemini API Key</label>
+          <div class="api-key-input-wrapper">
+            <input type="password" id="apiKey" class="form-control" placeholder="Enter API Key...">
+            <button class="toggle-password-btn" id="togglePasswordBtn" type="button" aria-label="Show password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <p class="help-text">Key is saved securely in your browser's local storage.</p>
+          <button id="saveKeyBtn" class="btn btn-primary btn-sm btn-full mt-2">
+            <i class="fa-solid fa-floppy-disk"></i> Save API Key
+          </button>
+        </div>
+      </div>
+
+      <!-- Customization Section -->
+      <div class="sidebar-section">
+        <h3><i class="fa-solid fa-palette"></i> Customize Theme</h3>
+        <div class="theme-picker">
+          <button class="theme-dot active bg-indigo" data-theme="theme-indigo" title="Indigo Violet"></button>
+          <button class="theme-dot bg-emerald" data-theme="theme-emerald" title="Emerald Mint"></button>
+          <button class="theme-dot bg-rose" data-theme="theme-rose" title="Rose Quartz"></button>
+          <button class="theme-dot bg-amber" data-theme="theme-amber" title="Amber Glow"></button>
+        </div>
+      </div>
+
+      <!-- Chat History Section -->
+      <div class="sidebar-section history-section flex-grow">
+        <h3><i class="fa-solid fa-history"></i> Recent Chats</h3>
+        <div class="history-list" id="historyList">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <a href="https://github.com" target="_blank" class="footer-link"><i class="fa-brands fa-github"></i> Source Code</a>
+        <div class="status-indicator">
+          <span class="status-dot green" id="statusDot"></span>
+          <span class="status-text" id="statusText">Sandbox Mode</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Navigation Bar -->
+      <header class="top-nav">
+        <div class="nav-left">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h2 class="chat-title" id="chatTitle">New Assistant Chat</h2>
+        </div>
+        <div class="nav-right">
+          <button class="btn btn-outline btn-sm" id="clearChatBtn">
+            <i class="fa-solid fa-trash-can"></i> Clear Conversaton
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Output Pane -->
+      <section class="chat-viewport" id="chatViewport">
+        <!-- Welcome view when conversation is empty -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-icon">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <h1>Welcome to <span class="gradient-text">AuraAI</span></h1>
+          <p>A premium client-side generative AI companion. Ask anything or pick a quick-action preset tool below to get started.</p>
+          
+          <div class="welcome-grid">
+            <div class="welcome-card preset-trigger" data-prompt="Write a professional email explaining a one-day sick leave due to mild fever.">
+              <i class="fa-solid fa-envelope card-icon"></i>
+              <h4>Email Draft</h4>
+              <p>Generate professional emails in seconds.</p>
+            </div>
+            <div class="welcome-card preset-trigger" data-prompt="Explain the difference between Synchronous and Asynchronous programming in JavaScript simply with analogies.">
+              <i class="fa-solid fa-code card-icon"></i>
+              <h4>Explain Concepts</h4>
+              <p>Get simple explanations with code blocks.</p>
+            </div>
+            <div class="welcome-card preset-trigger" data-prompt="Provide a 5-day itinerary for a relaxing trip to Kyoto, Japan, highlighting cultural spots.">
+              <i class="fa-solid fa-compass card-icon"></i>
+              <h4>Travel Planner</h4>
+              <p>Plan trips and draft itineraries instantly.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="conversation-wrapper" id="conversationWrapper">
+          <!-- Chat bubbles render here dynamically -->
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator-container hidden" id="typingIndicator">
+          <div class="avatar ai-avatar">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div class="bubble ai-bubble">
+            <div class="dots-wrapper">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Input Area & Quick Actions Panel -->
+      <footer class="input-panel">
+        
+        <!-- Preset Quick Actions Row -->
+        <div class="quick-actions-row">
+          <button class="action-pill" data-preset="summarize">
+            <i class="fa-solid fa-align-left"></i> Summarize Text
+          </button>
+          <button class="action-pill" data-preset="tone-casual">
+            <i class="fa-solid fa-face-smile"></i> Make Casual
+          </button>
+          <button class="action-pill" data-preset="tone-pro">
+            <i class="fa-solid fa-briefcase"></i> Make Professional
+          </button>
+          <button class="action-pill" data-preset="fix-grammar">
+            <i class="fa-solid fa-spell-check"></i> Fix Grammar
+          </button>
+        </div>
+
+        <!-- Main Input Container -->
+        <div class="chat-input-wrapper">
+          <textarea id="chatInput" rows="1" placeholder="Type a message or paste text to edit..." aria-label="AI Prompt"></textarea>
+          <button id="sendBtn" class="send-btn" aria-label="Send message" disabled>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+        <div class="input-footer">
+          <span>Press <kbd>Enter</kbd> to send, <kbd>Shift + Enter</kbd> for a new line.</span>
+        </div>
+      </footer>
+    </main>
+
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
